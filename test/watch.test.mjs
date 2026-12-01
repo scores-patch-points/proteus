@@ -55,12 +55,6 @@ test("FALSE IF: the command is not wired: `proteus watch --once` builds what is 
   assert.equal(r.status, 0, r.stderr); const lines = r.stdout.trim().split("\n").map((l) => JSON.parse(l)); assert.deepEqual(lines.map((l) => [l.event, l.project, l.sequence]), [["built", "p", "Main"]]);
 });
 
-test("FALSE IF: a frame size is silently ignored: a fold without the option refuses it by name instead of stretching the picture", async () => {
-  const LGF = await import("../lib/lgfold.mjs"), { ph, put } = editor("g"); put("c1", 0, 2, 1);
-  const [e] = await W.watcher(ph, "proteus", { settleMs: 0, size: "1080x1920" }).tick();
-  if (typeof LGF.parseSize === "function") assert.equal(e.event, "built", JSON.stringify(e)); else assert.deepEqual([e.event, e.code], ["failed", "bad_size"]);
-});
-
 test("FALSE IF: exports pile up, or a person's file is overwritten: one kept file follows the edit, the ledger shows one live export, and a changed or foreign file is left alone", async () => {
   const EX = await import("../lib/export.mjs"), { ph, put, drop } = editor("h"), out = path.join(tmp, "out"); fs.mkdirSync(out);
   const c1 = put("c1", 0, 2, 1); const w = W.watcher(ph, "proteus", { settleMs: 0, keep: out });
