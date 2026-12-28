@@ -29,12 +29,12 @@ test("sound alone folds to a WAV, cut to the exact sample", async () => {
   const src = raw(wav), cut = (a, b) => src.subarray(a * 48000 * 4, b * 48000 * 4); assert.deepEqual(raw(out), Buffer.concat([cut(5.5, 6.75), cut(1, 2)]));
 });
 test("a picture is held as a still for its time, among video, keeping its shape", async () => {
-  const still = path.join(d, "p.png"); execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=c=red:size=400x400", "-frames:v", "1", still]);
+  const still = path.join(d, "p.png"); execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=c=red:size=200x400", "-frames:v", "1", still]);
   const { ph, weave } = await writer("stills"); weave("placement", "placement:d:p:0", { project: "d", sequence: "p", track: "V1", s: 0, e: 2, in: 0, out: 2, clip: "0", source: "p", path: still }); weave("placement", "placement:d:p:1", { project: "d", sequence: "p", track: "V1", s: 2, e: 3, in: 1, out: 2, clip: "1", source: "a", path: media });
   const [one] = await pass(ph, "proteus", new Map()); assert.ok(one.recipe, one.why); const out = path.join(d, "p.mp4"); fs.writeFileSync(out, await serve(ph, one.recipe, "mp4"));
   const bad = spawnSync("ffmpeg", ["-v", "error", "-i", out, "-f", "null", "-"], { encoding: "utf8" }); assert.equal(bad.stderr.trim(), "");
-  const px = (t, x) => [...execFileSync("ffmpeg", ["-v", "error", "-ss", String(t), "-i", out, "-frames:v", "1", "-vf", `crop=2:2:${x}:360`, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]).subarray(0, 3)];
-  const mid = px(1, 640), side = px(1, 20); assert.ok(mid[0] > 180 && mid[1] < 60, `red in the middle ${mid}`); assert.ok(side[0] < 40, `black beside ${side}`);
+  const px = (t, x) => [...execFileSync("ffmpeg", ["-v", "error", "-ss", String(t), "-i", out, "-frames:v", "1", "-vf", `crop=2:2:${x}:200`, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]).subarray(0, 3)];
+  const mid = px(1, 160), side = px(1, 10); assert.ok(mid[0] > 180 && mid[1] < 60, `red in the middle ${mid}`); assert.ok(side[0] < 40, `black beside ${side}`);
   assert.ok(Math.abs(Number(spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out], { encoding: "utf8" }).stdout) - 3) < 0.2);
 });
 test("paragraphs woven for a document fold to a Word document that says them in order", async () => {

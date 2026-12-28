@@ -11,7 +11,13 @@ Makes projected files from what other repos wrote to the pharos, and weaves the 
 | **EODB** | manages the files: weaves `vfile-pin` and `vfile-evict` entries | build bytes |
 | **Pharos** | the ledger: every recipe, check, retraction and management entry | run code |
 
-`proteus watch` also folds an edit of **sound alone** to a WAV (exact to the sample, `lib/wavfold.mjs`), holds a **picture** as a still inside a video edit (`lib/still.mjs`), and folds woven **paragraphs** to a Word document (`lib/docfold.mjs`). It serves them at `/v/<recipe>.mp4|wav|docx`. Video is re-encoded to 720p chunks; PDF and spreadsheets have no fold.
+`proteus watch` folds, and serves at `/v/<recipe>.<ext>`:
+
+- **video** as the camera's own samples under a new index where the clips are alike and each cut is on a whole frame (`lib/original.mjs`: nothing re-encoded); otherwise, and with stills or a separate soundtrack (track A1), rendered once at the largest source's size (`lib/render.mjs`);
+- **sound** alone as a WAV (`lib/wavfold.mjs`);
+- **pages** of PDFs (track P1, needs `mutool`), **rows** of csv/xlsx (S1) and **paragraphs** of md/txt/docx (D1) with bold, italic, links and pictures (`lib/pages.mjs`).
+
+Typed gaps: a spreadsheet gives its first sheet's values; a Word file its headings, lists, bold, italic, links and pictures, not tables or other layout.
 
 **Repos never call each other.** They write and read pharos entries by cell and kind; the entry shapes are the contract ([docs/VFILE.md](docs/VFILE.md)). Proteus loads one thing from outside: the pharos library, through the sha256-pinned pointer in `door/pharos.json` (`node pharos/bin/pharos.mjs verify pharos-core --target proteus/door`).
 
