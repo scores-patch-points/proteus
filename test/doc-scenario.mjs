@@ -40,7 +40,7 @@ export async function buildScenario(root) {
     };
   };
   const copy = (from, to) => fs.cpSync(from, to, { recursive: true });
-  const union = (to, parts) => { fs.mkdirSync(to, { recursive: true }); for (const [who, dir] of Object.entries(parts)) fs.copyFileSync(path.join(dir, `${who}.phr`), path.join(to, `${who}.phr`)); };   // one file per writer: merge is a union of files
+  const union = (to, parts) => { fs.mkdirSync(to, { recursive: true }); for (const [who, dir] of Object.entries(parts)) fs.copyFileSync(path.join(dir, `${who}.phb`), path.join(to, `${who}.phb`)); };   // one file per writer: merge is a union of files
 
   // ---- base
   const base = dirOf("base"), A = writer(base, "alice"); A.declare();

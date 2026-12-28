@@ -6,6 +6,7 @@
 //   proteus export --project P --sequence S --to FILE [--recipe PREFIX] [--force] [--allow-differs]   write a recipe out as a real file, verified, and weave a vfile-export entry
 //   proteus exports [--project P] [--verify]                                   what has been written out: still there? changed? replaced by a newer recipe?
 //   proteus sweep [--dry]                                                      honour vfile-evict / vfile-pin entries: drop cached chunks nothing else needs, weave vfile-evicted
+//   proteus watch [--port 8787]                                                take up every new edit off the log by itself (record with --lg --audio), and serve them
 //   proteus serve [--port 8787] [--host 127.0.0.1]                             serve every live recipe as /v/<recipe>.mp4 by byte range (HEAD, Range, 416)
 // common: --pharos <folder|name> (default $PHAROS, then ~/.pharos/proteus)   --by <writer> (default proteus)
 import * as D from "../lib/door.mjs"; import * as PF from "../lib/pfile.mjs"; import * as VFL from "../lib/vfile.mjs"; import { clipsFromPlacements } from "../lib/placements.mjs"; import * as MG from "../lib/manage.mjs";
@@ -15,6 +16,8 @@ try {
   if (cmd === "sweep") { const ph = new D.Pharos({ dir: D.pharosDir(f.pharos), lib: await D.loadLib() }); out({ pharos: ph.name, ...MG.sweep(ph, f.by || "proteus", { dry: !!f.dry }) }); process.exit(0); }
   if (cmd === "serve") { const { createServer } = await import("../lib/serve.mjs"); const ph = new D.Pharos({ dir: D.pharosDir(f.pharos), lib: await D.loadLib() }), port = +f.port || 8787, host = f.host || "127.0.0.1";
     createServer(ph, { log: (m) => console.error(m) }).listen(port, host, () => console.error(`proteus serving ${ph.name} at http://${host}:${port}/status  (files at /v/<recipe>.mp4)`)); await new Promise(() => {}); }
+  if (cmd === "watch") { const { createServer } = await import("../lib/serve.mjs"), { watch } = await import("../lib/watch.mjs"); const ph = new D.Pharos({ dir: D.pharosDir(f.pharos), lib: await D.loadLib() }), port = +f.port || 8787;
+    createServer(ph, { log: (m) => console.error(m) }).listen(port, "127.0.0.1", () => console.error(`proteus watching ${ph.name}, serving http://127.0.0.1:${port}`)); watch(ph, f.by || "proteus", { log: (m) => console.error(m) }); await new Promise(() => {}); }
   if (cmd === "export") { const EX = await import("../lib/export.mjs"); const ph = new D.Pharos({ dir: D.pharosDir(f.pharos), lib: await D.loadLib() });
     out({ pharos: ph.name, ...(await EX.exportRecipe(ph, f.by || "proteus", { project: f.project, sequence: f.sequence, recipe: f.recipe, to: f.to, force: !!f.force, allowDiffers: !!f["allow-differs"] })) }); process.exit(0); }
   if (cmd === "exports") { const EX = await import("../lib/export.mjs"); const ph = new D.Pharos({ dir: D.pharosDir(f.pharos), lib: await D.loadLib() }); out({ pharos: ph.name, exports: EX.listExports(ph, { project: f.project, recipe: f.recipe, verify: !!f.verify }) }); process.exit(0); }

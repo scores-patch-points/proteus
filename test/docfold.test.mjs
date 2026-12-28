@@ -121,7 +121,7 @@ test("FALSE IF: it is not reproducible: rebuilt from the recipe alone by a fresh
 });
 
 test("FALSE IF: a recipe pretends its inputs are there: with one writer's file missing, a check says unavailable and names the missing entries, never a wrong document", async () => {
-  const gone = path.join(root, "gone"); fs.cpSync(S.M3, gone, { recursive: true }); fs.rmSync(path.join(gone, "bob.phr")); const r = await DF.checkDoc(pharos(gone), by, DOC, "main");
+  const gone = path.join(root, "gone"); fs.cpSync(S.M3, gone, { recursive: true }); fs.rmSync(path.join(gone, "bob.phb")); const r = await DF.checkDoc(pharos(gone), by, DOC, "main");
   assert.equal(r.status, "unavailable"); assert.ok(r.missing.length >= 2 && r.missing.includes(S.ref.T7), `missing ${r.missing.length}`);
 });
 
