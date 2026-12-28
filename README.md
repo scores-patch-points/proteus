@@ -11,6 +11,8 @@ Makes projected files from what other repos wrote to the pharos, and weaves the 
 | **EODB** | manages the files: weaves `vfile-pin` and `vfile-evict` entries | build bytes |
 | **Pharos** | the ledger: every recipe, check, retraction and management entry | run code |
 
+`proteus watch` also folds an edit of **sound alone** to a WAV (exact to the sample, `lib/wavfold.mjs`), holds a **picture** as a still inside a video edit (`lib/still.mjs`), and folds woven **paragraphs** to a Word document (`lib/docfold.mjs`). It serves them at `/v/<recipe>.mp4|wav|docx`. Video is re-encoded to 720p chunks; PDF and spreadsheets have no fold.
+
 **Repos never call each other.** They write and read pharos entries by cell and kind; the entry shapes are the contract ([docs/VFILE.md](docs/VFILE.md)). Proteus loads one thing from outside: the pharos library, through the sha256-pinned pointer in `door/pharos.json` (`node pharos/bin/pharos.mjs verify pharos-core --target proteus/door`).
 
 ```
