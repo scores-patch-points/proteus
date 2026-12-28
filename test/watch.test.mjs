@@ -9,7 +9,7 @@ test("placements woven by an editor become a file served from the log alone", as
   ph.L.P.weave(ed, { cell: "DEF·Figure", kind: "kind", addr: "kind:placement", body: { name: "placement", cell: "INS·Figure" }, basis: {} });
   const put = (i, s, from, to, p = media) => ph.L.P.weave(ed, { cell: "INS·Figure", kind: "placement", addr: `placement:d:cut:${i}`, body: { project: "d", sequence: "cut", track: "V1", s, e: s + (to - from), in: from, out: to, clip: String(i), source: "a", path: p }, of: [], basis: {} });
   put(0, 0, 5, 7); put(1, 2, 1, 2);
-  const done = new Map(), [one] = await pass(ph, "proteus", done); assert.ok(one.recipe, one.why); assert.deepEqual(await pass(ph, "proteus", done), [], "nothing new, nothing done");
+  const done = new Map(), [one] = await pass(ph, "proteus", done); assert.ok(one.recipe, one.why); assert.deepEqual(await pass(ph, "proteus", done), [], "nothing new, nothing done"); assert.deepEqual(await pass(ph, "proteus", new Map()), [], "nor after a restart");
   const srv = createServer(ph); await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
   try {
     const bytes = Buffer.from(await (await fetch(`http://127.0.0.1:${srv.address().port}/v/${one.recipe.slice(0, 16)}.mp4`)).arrayBuffer()), out = path.join(d, "out.mp4"); fs.writeFileSync(out, bytes);
